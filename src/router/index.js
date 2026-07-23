@@ -1,0 +1,73 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: () => import('../views/user/HomePage.vue')
+  },
+  {
+    path: '/product/:id',
+    name: 'ProductDetail',
+    component: () => import('../views/user/ProductDetail.vue')
+  },
+  {
+    path: '/cart',
+    name: 'Cart',
+    component: () => import('../views/user/CartPage.vue')
+  },
+  {
+    path: '/checkout',
+    name: 'Checkout',
+    component: () => import('../views/user/CheckoutPage.vue')
+  },
+  {
+    path: '/orders',
+    name: 'OrderList',
+    component: () => import('../views/user/OrderList.vue')
+  },
+  {
+    path: '/seckill',
+    name: 'Seckill',
+    component: () => import('../views/seckill/SeckillPage.vue')
+  },
+  {
+    path: '/admin/login',
+    name: 'AdminLogin',
+    component: () => import('../views/admin/AdminLogin.vue')
+  },
+  {
+    path: '/admin',
+    name: 'AdminDashboard',
+    component: () => import('../views/admin/AdminDashboard.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/products',
+    name: 'ProductManage',
+    component: () => import('../views/admin/ProductManage.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/orders',
+    name: 'OrderManage',
+    component: () => import('../views/admin/OrderManage.vue'),
+    meta: { requiresAuth: true }
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  if (to.meta.requiresAuth && !token) {
+    next({ name: 'AdminLogin' })
+  } else {
+    next()
+  }
+})
+
+export default router
