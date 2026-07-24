@@ -1,16 +1,16 @@
-import request from '../utils/axios'
+import { post } from '../utils/request'
 
 export function login(data) {
-  return request({
-    url: '/login',
-    method: 'post',
-    data
-  })
+  return post('/user/login', data)
 }
 
-export function getUserInfo() {
-  return request({
-    url: '/user/info',
-    method: 'get'
-  })
+export function register(data) {
+  return post('/user/register', data)
+}
+
+export function logout() {
+  localStorage.removeItem('token')
+  localStorage.removeItem('userId')
+  localStorage.removeItem('username')
+  localStorage.removeItem('role')
 }

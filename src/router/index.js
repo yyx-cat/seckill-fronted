@@ -1,10 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '../stores/userStore'
 
 const routes = [
   {
     path: '/',
     name: 'Home',
     component: () => import('../views/user/HomePage.vue')
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/user/Login.vue')
   },
   {
     path: '/product/:id',
@@ -40,19 +46,19 @@ const routes = [
     path: '/admin',
     name: 'AdminDashboard',
     component: () => import('../views/admin/AdminDashboard.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRole: 'ADMIN' }
   },
   {
     path: '/admin/products',
     name: 'ProductManage',
     component: () => import('../views/admin/ProductManage.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRole: 'ADMIN' }
   },
   {
     path: '/admin/orders',
     name: 'OrderManage',
     component: () => import('../views/admin/OrderManage.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRole: 'ADMIN' }
   }
 ]
 
@@ -62,12 +68,21 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
-    next({ name: 'AdminLogin' })
-  } else {
-    next()
+  const userStore = useUserStore()
+  
+  if (to.meta.requiresAuth) {
+    if (!userStore.isLoggedIn) {
+      next({ name: 'Login' })
+      return
+    }
+    
+    if (to.meta.requiredRole && userStore.role !== to.meta.requiredRole) {
+      next({ name: 'Home' })
+      return
+    }
   }
+  
+  next()
 })
 
 export default router

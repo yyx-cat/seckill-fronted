@@ -27,7 +27,10 @@ service.interceptors.response.use(
       ElMessage.error(res.msg || '请求失败')
       if (res.code === 401) {
         localStorage.removeItem('token')
-        router.push('/admin/login')
+        localStorage.removeItem('userId')
+        localStorage.removeItem('username')
+        localStorage.removeItem('role')
+        router.push('/login')
       }
       return Promise.reject(new Error(res.msg || '请求失败'))
     }
@@ -37,10 +40,45 @@ service.interceptors.response.use(
     ElMessage.error(error.message || '请求失败')
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('token')
-      router.push('/admin/login')
+      localStorage.removeItem('userId')
+      localStorage.removeItem('username')
+      localStorage.removeItem('role')
+      router.push('/login')
     }
     return Promise.reject(error)
   }
 )
+
+export function get(url, params = {}) {
+  return service({
+    url,
+    method: 'get',
+    params
+  })
+}
+
+export function post(url, data = {}) {
+  return service({
+    url,
+    method: 'post',
+    data
+  })
+}
+
+export function put(url, data = {}) {
+  return service({
+    url,
+    method: 'put',
+    data
+  })
+}
+
+export function del(url, data = {}) {
+  return service({
+    url,
+    method: 'delete',
+    data
+  })
+}
 
 export default service

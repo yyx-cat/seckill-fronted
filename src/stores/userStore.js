@@ -1,30 +1,53 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 export const useUserStore = defineStore('user', () => {
   const token = ref(localStorage.getItem('token') || '')
-  const userInfo = ref(null)
+  const userId = ref(localStorage.getItem('userId') || '')
+  const username = ref(localStorage.getItem('username') || '')
+  const role = ref(localStorage.getItem('role') || '')
 
-  function setToken(newToken) {
-    token.value = newToken
-    localStorage.setItem('token', newToken)
+  const isLoggedIn = computed(() => !!token.value)
+
+  function login(userInfo) {
+    token.value = userInfo.token
+    userId.value = userInfo.userId
+    username.value = userInfo.username
+    role.value = userInfo.role
+
+    localStorage.setItem('token', userInfo.token)
+    localStorage.setItem('userId', userInfo.userId)
+    localStorage.setItem('username', userInfo.username)
+    localStorage.setItem('role', userInfo.role)
   }
 
-  function clearToken() {
+  function logout() {
     token.value = ''
-    userInfo.value = null
+    userId.value = ''
+    username.value = ''
+    role.value = ''
+
     localStorage.removeItem('token')
+    localStorage.removeItem('userId')
+    localStorage.removeItem('username')
+    localStorage.removeItem('role')
   }
 
-  function setUserInfo(info) {
-    userInfo.value = info
+  function restoreSession() {
+    token.value = localStorage.getItem('token') || ''
+    userId.value = localStorage.getItem('userId') || ''
+    username.value = localStorage.getItem('username') || ''
+    role.value = localStorage.getItem('role') || ''
   }
 
   return {
     token,
-    userInfo,
-    setToken,
-    clearToken,
-    setUserInfo
+    userId,
+    username,
+    role,
+    isLoggedIn,
+    login,
+    logout,
+    restoreSession
   }
 })
