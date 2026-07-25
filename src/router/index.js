@@ -33,6 +33,16 @@ const routes = [
     component: () => import('../views/user/OrderList.vue')
   },
   {
+    path: '/pay',
+    name: 'Pay',
+    component: () => import('../views/user/Pay.vue')
+  },
+  {
+    path: '/pay/result',
+    name: 'PayResult',
+    component: () => import('../views/user/PayResult.vue')
+  },
+  {
     path: '/seckill',
     name: 'Seckill',
     component: () => import('../views/seckill/SeckillPage.vue')
