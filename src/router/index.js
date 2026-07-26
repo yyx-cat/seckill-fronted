@@ -54,21 +54,25 @@ const routes = [
   },
   {
     path: '/admin',
-    name: 'AdminDashboard',
-    component: () => import('../views/admin/AdminDashboard.vue'),
-    meta: { requiresAuth: true, requiredRole: 'ADMIN' }
-  },
-  {
-    path: '/admin/products',
-    name: 'ProductManage',
-    component: () => import('../views/admin/ProductManage.vue'),
-    meta: { requiresAuth: true, requiredRole: 'ADMIN' }
-  },
-  {
-    path: '/admin/orders',
-    name: 'OrderManage',
-    component: () => import('../views/admin/OrderManage.vue'),
-    meta: { requiresAuth: true, requiredRole: 'ADMIN' }
+    component: () => import('../components/AdminLayout.vue'),
+    meta: { requiresAuth: true, requiredRole: 'ADMIN' },
+    children: [
+      {
+        path: '',
+        name: 'AdminDashboard',
+        component: () => import('../views/admin/AdminDashboard.vue')
+      },
+      {
+        path: 'products',
+        name: 'ProductManage',
+        component: () => import('../views/admin/ProductManage.vue')
+      },
+      {
+        path: 'orders',
+        name: 'OrderManage',
+        component: () => import('../views/admin/OrderManage.vue')
+      }
+    ]
   }
 ]
 
