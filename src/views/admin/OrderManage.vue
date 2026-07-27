@@ -19,7 +19,7 @@
     <el-table :data="orderList" border>
       <el-table-column prop="orderSn" label="订单号" min-width="180">
         <template #default="scope">
-          <el-button type="text" @click="viewDetail(scope.row.orderSn)">{{ scope.row.orderSn }}</el-button>
+          <el-button type="primary" link @click="viewDetail(scope.row.orderSn)">{{ scope.row.orderSn }}</el-button>
         </template>
       </el-table-column>
       <el-table-column prop="username" label="用户名" width="120" />
@@ -46,7 +46,7 @@
       <el-table-column prop="createTime" label="下单时间" width="180" />
       <el-table-column label="操作" width="120">
         <template #default="scope">
-          <el-button type="text" v-if="scope.row.status === 'SHIPPING'" @click="openShipModal(scope.row)">
+          <el-button type="primary" link v-if="scope.row.status === 'SHIPPING'" @click="openShipModal(scope.row)">
             发货
           </el-button>
         </template>

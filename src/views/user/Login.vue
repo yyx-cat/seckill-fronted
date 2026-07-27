@@ -10,13 +10,17 @@
           <el-input v-model="form.password" type="password" placeholder="请输入密码" />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="isRegister ? handleRegister : handleLogin" :loading="loading" style="width: 100%">
-            {{ isRegister ? '注册' : '登录' }}
-          </el-button>
+         <button
+          type="button"
+          @click="handleSubmit"
+          :disabled="loading"
+          style="width:100%; padding:12px; background:#409EFF; color:white; border:0; border-radius:4px; font-size:16px; cursor:pointer;">
+          {{ isRegister ? '注册' : '登录' }}
+        </button>
         </el-form-item>
         <el-form-item>
           <span>{{ isRegister ? '已有账号？' : '还没有账号？' }}</span>
-          <el-button type="text" @click="switchMode">{{ isRegister ? '立即登录' : '立即注册' }}</el-button>
+          <el-button type="primary" link @click="switchMode">{{ isRegister ? '立即登录' : '立即注册' }}</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -51,6 +55,7 @@ const rules = {
 }
 
 async function handleLogin() {
+  console.log('登录按钮被点击了')
   if (!formRef.value) return
   
   await formRef.value.validate(async (valid) => {
@@ -81,6 +86,15 @@ async function handleLogin() {
   })
 }
 
+function handleSubmit() {
+  console.log('handleSubmit 被调用')
+  if (isRegister.value) {
+    handleRegister()
+  } else {
+    handleLogin()
+  }
+}
+
 async function handleRegister() {
   if (!formRef.value) return
   
@@ -106,6 +120,10 @@ async function handleRegister() {
 
 function switchMode() {
   isRegister.value = !isRegister.value
+}
+
+function testClick() {
+  console.log('原生按钮被点击了')
 }
 </script>
 

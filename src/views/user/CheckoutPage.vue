@@ -77,6 +77,7 @@ import NavBar from '../../components/NavBar.vue'
 import { useCartStore } from '../../stores/cartStore'
 import { getProductDetail } from '../../api/product'
 import { createOrder } from '../../api/order'
+import { clearCart } from '../../api/cart'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -146,8 +147,9 @@ async function handleSubmitOrder() {
         }))
       })
       
+      await clearCart()
+      cartStore.setCartItems([])
       ElMessage.success('订单创建成功')
-      cartStore.clearSelected()
       router.push(`/pay?orderSn=${data.orderSn}`)
     } catch (error) {
       console.error('创建订单失败:', error)

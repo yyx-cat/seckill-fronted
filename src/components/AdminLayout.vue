@@ -22,7 +22,7 @@
         <el-header class="header">
           <div class="header-right">
             <span>欢迎，{{ userStore.username }}</span>
-            <el-button type="text" @click="handleLogout">退出登录</el-button>
+            <el-button type="primary" link @click="handleLogout">退出登录</el-button>
           </div>
         </el-header>
         <el-main class="main">

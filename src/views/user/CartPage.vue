@@ -42,7 +42,7 @@
           </el-table-column>
           <el-table-column label="操作" width="100">
             <template #default="scope">
-              <el-button type="text" @click="handleRemove(scope.row.productId)">删除</el-button>
+              <el-button type="primary" link @click="handleRemove(scope.row.productId)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -53,7 +53,7 @@
               :checked="cartStore.selectedItems.length === cartStore.cartItems.length"
               @change="cartStore.toggleSelectAll"
             >全选</el-checkbox>
-            <el-button type="text" @click="handleBatchRemove">删除选中</el-button>
+            <el-button type="primary" link @click="handleBatchRemove">删除选中</el-button>
           </div>
           <div class="footer-right">
             <span>已选商品：{{ cartStore.getSelectedCount() }} 件</span>
@@ -70,7 +70,7 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import NavBar from '../../components/NavBar.vue'
-import { getCartList, removeFromCart } from '../../api/cart'
+import { getCartList, removeFromCart, updateCart } from '../../api/cart'
 import { useCartStore } from '../../stores/cartStore'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -86,14 +86,20 @@ async function loadCart() {
   }
 }
 
-function handleQuantityChange(productId, quantity) {
-  cartStore.updateQuantity(productId, quantity)
+async function handleQuantityChange(productId, quantity) {
+  try {
+    await updateCart({ productId, quantity })
+    cartStore.updateQuantity(productId, quantity)
+  } catch (error) {
+    console.error('更新数量失败:', error)
+    ElMessage.error('更新数量失败')
+  }
 }
 
 async function handleRemove(productId) {
   try {
     await removeFromCart({ productId })
-    cartStore.removeItem(productId)
+    await loadCart()
     ElMessage.success('删除成功')
   } catch (error) {
     console.error('删除失败:', error)
@@ -114,7 +120,7 @@ async function handleBatchRemove() {
   
   try {
     await removeFromCart({ productIds: cartStore.selectedItems })
-    cartStore.clearSelected()
+    await loadCart()
     ElMessage.success('删除成功')
   } catch (error) {
     console.error('批量删除失败:', error)

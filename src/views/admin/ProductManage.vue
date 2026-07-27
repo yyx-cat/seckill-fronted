@@ -5,7 +5,7 @@
       <el-button type="primary" @click="openCreateModal">新增商品</el-button>
     </div>
     <div class="search-bar">
-      <el-input v-model="searchKeyword" placeholder="搜索商品名称" class="search-input" @keyup.enter="loadProducts" />
+      <el-input v-model="searchKeyword" placeholder="搜索商品名称/分类" class="search-input" @keyup.enter="loadProducts" />
       <el-select v-model="statusFilter" placeholder="筛选状态">
         <el-option label="全部" value="" />
         <el-option label="上架" value="ON_SHELF" />
@@ -35,11 +35,11 @@
       </el-table-column>
       <el-table-column label="操作" width="250">
         <template #default="scope">
-          <el-button type="text" @click="openEditModal(scope.row)">编辑</el-button>
-          <el-button type="text" @click="handleStatus(scope.row)">
+          <el-button type="primary" link @click="openEditModal(scope.row)">编辑</el-button>
+          <el-button type="primary" link @click="handleStatus(scope.row)">
             {{ scope.row.status === 'ON_SHELF' ? '下架' : '上架' }}
           </el-button>
-          <el-button type="text" danger @click="handleDelete(scope.row)">删除</el-button>
+          <el-button type="primary" danger link @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

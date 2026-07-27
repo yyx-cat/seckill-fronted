@@ -2,7 +2,7 @@
   <el-header class="navbar">
     <div class="navbar-container">
       <div class="navbar-left">
-        <el-button type="text" @click="goHome">秒杀商城</el-button>
+        <el-button type="primary" link @click="goHome">秒杀商城</el-button>
         <el-menu :default-active="activeMenu" mode="horizontal" class="menu">
           <el-menu-item index="home" @click="goHome">首页</el-menu-item>
           <el-menu-item index="seckill" @click="goSeckill">秒杀专区</el-menu-item>
@@ -10,13 +10,13 @@
         </el-menu>
       </div>
       <div class="navbar-right">
-        <el-button type="text" @click="goCart" class="cart-btn">
+        <el-button type="primary" link @click="goCart" class="cart-btn">
           <el-icon><ShoppingCart /></el-icon>
           <span>购物车</span>
           <el-badge :value="cartStore.totalCount" :hidden="cartStore.totalCount === 0" />
         </el-button>
         <el-dropdown v-if="userStore.isLoggedIn" @command="handleCommand">
-          <el-button type="text">
+          <el-button type="primary" link>
             {{ userStore.username }} <el-icon><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
@@ -25,7 +25,7 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <el-button type="text" v-else @click="goLogin">登录</el-button>
+        <el-button type="primary" link v-else @click="goLogin">登录</el-button>
       </div>
     </div>
   </el-header>
