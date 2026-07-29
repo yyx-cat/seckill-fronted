@@ -6,11 +6,11 @@
         <div class="order-header">
           <h2>我的订单</h2>
           <el-radio-group v-model="statusFilter">
-            <el-radio label="ALL">全部</el-radio>
-            <el-radio label="PENDING">待支付</el-radio>
-            <el-radio label="PAID">已支付</el-radio>
-            <el-radio label="SHIPPED">已发货</el-radio>
-            <el-radio label="COMPLETED">已完成</el-radio>
+            <el-radio :label="'ALL'">全部</el-radio>
+            <el-radio :label="1">待支付</el-radio>
+            <el-radio :label="2">已支付</el-radio>
+            <el-radio :label="3">已发货</el-radio>
+            <el-radio :label="4">已完成</el-radio>
           </el-radio-group>
         </div>
         <div class="order-list">
@@ -34,14 +34,14 @@
             <div class="order-footer">
               <div class="order-address">
                 <el-icon><MapLocation /></el-icon>
-                <span>{{ order.address.name }} {{ order.address.phone }} {{ order.address.address }}</span>
+                <span>{{ order.receiverName }} {{ order.receiverPhone }} {{ order.address }}</span>
               </div>
               <div class="order-actions">
                 <span class="total-price">合计：¥{{ order.totalAmount }}</span>
-                <el-button v-if="order.status === 'PENDING'" type="primary" @click="handlePay(order.orderSn)">
+                <el-button v-if="order.status === 1" type="primary" @click="handlePay(order.orderSn)">
                   去支付
                 </el-button>
-                <el-button v-if="order.status === 'SHIPPED'" @click="handleConfirm(order.orderSn)">
+                <el-button v-if="order.status === 3" @click="handleConfirm(order.orderSn)">
                   确认收货
                 </el-button>
               </div>
@@ -79,19 +79,19 @@ const pageSize = ref(10)
 const total = ref(0)
 
 const statusMap = {
-  'PENDING': '待支付',
-  'PAID': '已支付',
-  'SHIPPED': '已发货',
-  'COMPLETED': '已完成',
-  'CANCELLED': '已取消'
+  0: '已取消',
+  1: '待支付',
+  2: '已支付',
+  3: '已发货',
+  4: '已完成'
 }
 
 const statusTagType = {
-  'PENDING': 'warning',
-  'PAID': '',
-  'SHIPPED': 'info',
-  'COMPLETED': 'success',
-  'CANCELLED': 'danger'
+  0: 'danger',
+  1: 'warning',
+  2: '',
+  3: 'info',
+  4: 'success'
 }
 
 function getStatusText(status) {
@@ -112,8 +112,10 @@ async function loadOrders() {
       params.status = statusFilter.value
     }
     const data = await getOrderList(params)
-    orderList.value = data.list || []
-    total.value = data.total || 0
+    // 后端直接返回数组，不是 { list: [...] }
+    orderList.value = Array.isArray(data) ? data : (data.list || [])
+    // total 可以从 data.length 获取，或者后端返回的 total
+    total.value = orderList.value.length
   } catch (error) {
     console.error('加载订单列表失败:', error)
   }

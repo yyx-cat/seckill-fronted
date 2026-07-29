@@ -46,11 +46,11 @@ const loading = ref(false)
 const alipayForm = ref('')
 
 const statusMap = {
-  'PENDING': '待支付',
-  'PAID': '已支付',
-  'SHIPPED': '已发货',
-  'COMPLETED': '已完成',
-  'CANCELLED': '已取消'
+  0: '已取消',
+  1: '待支付',
+  2: '已支付',
+  3: '已发货',
+  4: '已完成'
 }
 
 function getStatusText(status) {
@@ -76,7 +76,7 @@ async function loadOrder() {
 async function handlePay() {
   if (!order.value) return
   
-  if (order.value.status !== 'PENDING') {
+  if (order.value.status !== 1) {
     ElMessage.warning('该订单状态不支持支付')
     return
   }
@@ -84,7 +84,7 @@ async function handlePay() {
   loading.value = true
   try {
     if (payMethod.value === 'mock') {
-      await mockPay(order.value.orderSn)
+      await mockPay(order.value.orderSn, order.value.totalAmount)
       ElMessage.success('支付成功')
       router.push({
         path: '/pay/result',

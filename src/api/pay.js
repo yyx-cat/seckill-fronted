@@ -1,13 +1,20 @@
 import { get, post } from '../utils/request'
 
 export function getOrderInfo(orderSn) {
-  return get(`/order/${orderSn}`)
+  return get(`/order/bySn/${orderSn}`)
 }
 
-export function mockPay(orderSn) {
-  return post('/pay/mock', { orderSn })
+// 模拟支付
+export function mockPay(orderSn, payAmount) {
+  return post('/pay/mock', null, { 
+    params: { 
+      orderSn, 
+      payAmount 
+    } 
+  })
 }
 
+// 支付宝支付
 export function alipay(orderSn) {
-  return get('/pay/alipay', { orderSn }, { responseType: 'text' })
+  return post('/pay/alipay', null, { params: { orderSn } })
 }
