@@ -17,5 +17,5 @@ export function removeFromCart(data) {
 }
 
 export function clearCart() {
-  return post('/cart/clear')
+  return del('/cart/clear')
 }

@@ -59,7 +59,13 @@
                   <span>¥{{ totalAmount }}</span>
                 </div>
               </div>
-              <el-button type="primary" @click="handleSubmitOrder" style="width: 100%; margin-top: 20px;">
+              <el-button 
+                type="primary" 
+                @click="handleSubmitOrder" 
+                :loading="submitting"
+                :disabled="submitting"
+                style="width: 100%; margin-top: 20px;"
+              >
                 提交订单
               </el-button>
             </el-card>
@@ -85,6 +91,7 @@ const route = useRoute()
 const cartStore = useCartStore()
 const addressFormRef = ref(null)
 const orderItems = ref([])
+const submitting = ref(false)
 
 const addressForm = reactive({
   name: '',
@@ -129,22 +136,18 @@ async function loadOrderItems() {
 }
 
 async function handleSubmitOrder() {
-  if (!addressFormRef.value) return
+  if (!addressFormRef.value || submitting.value) return
   
   await addressFormRef.value.validate(async (valid) => {
     if (!valid) return
     
+    submitting.value = true
     try {
       const data = await createOrder({
-        address: {
-          name: addressForm.name,
-          phone: addressForm.phone,
-          address: addressForm.address
-        },
-        items: orderItems.value.map(item => ({
-          productId: item.productId,
-          quantity: item.quantity
-        }))
+        receiverName: addressForm.name,
+        receiverPhone: addressForm.phone,
+        address: addressForm.address,
+        productIds: orderItems.value.map(item => item.productId)
       })
       
       await clearCart()
@@ -153,6 +156,7 @@ async function handleSubmitOrder() {
       router.push(`/pay?orderSn=${data.orderSn}`)
     } catch (error) {
       console.error('创建订单失败:', error)
+      submitting.value = false
     }
   })
 }

@@ -49,19 +49,21 @@ service.interceptors.response.use(
   }
 )
 
-export function get(url, params = {}) {
+export function get(url, params = {}, config = {}) {
   return service({
     url,
     method: 'get',
-    params
+    params,
+    ...config
   })
 }
 
-export function post(url, data = {}) {
+export function post(url, data = {}, config = {}) {
   return service({
     url,
     method: 'post',
-    data
+    data,
+    ...config
   })
 }
 

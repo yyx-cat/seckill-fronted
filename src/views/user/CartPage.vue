@@ -70,7 +70,7 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import NavBar from '../../components/NavBar.vue'
-import { getCartList, removeFromCart, updateCart } from '../../api/cart'
+import { getCartList, removeFromCart } from '../../api/cart'
 import { useCartStore } from '../../stores/cartStore'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -86,14 +86,8 @@ async function loadCart() {
   }
 }
 
-async function handleQuantityChange(productId, quantity) {
-  try {
-    await updateCart({ productId, quantity })
-    cartStore.updateQuantity(productId, quantity)
-  } catch (error) {
-    console.error('更新数量失败:', error)
-    ElMessage.error('更新数量失败')
-  }
+function handleQuantityChange(productId, quantity) {
+  cartStore.updateQuantity(productId, quantity)
 }
 
 async function handleRemove(productId) {
