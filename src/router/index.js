@@ -18,6 +18,11 @@ const routes = [
     component: () => import('../views/user/ProductDetail.vue')
   },
   {
+    path: '/search',
+    name: 'SearchResults',
+    component: () => import('../views/user/SearchResults.vue')
+  },
+  {
     path: '/cart',
     name: 'Cart',
     component: () => import('../views/user/CartPage.vue')
@@ -25,17 +30,26 @@ const routes = [
   {
     path: '/checkout',
     name: 'Checkout',
-    component: () => import('../views/user/CheckoutPage.vue')
+    component: () => import('../views/user/CheckoutPage.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/orders',
     name: 'OrderList',
-    component: () => import('../views/user/OrderList.vue')
+    component: () => import('../views/user/OrderList.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/order/:orderSn',
+    name: 'OrderDetail',
+    component: () => import('../views/user/OrderDetail.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/pay',
     name: 'Pay',
-    component: () => import('../views/user/Pay.vue')
+    component: () => import('../views/user/Pay.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/pay/result',
@@ -43,9 +57,20 @@ const routes = [
     component: () => import('../views/user/PayResult.vue')
   },
   {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('../views/user/Profile.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/seckill',
     name: 'Seckill',
     component: () => import('../views/seckill/SeckillPage.vue')
+  },
+  {
+    path: '/seckill/detail/:id',
+    name: 'SeckillDetail',
+    component: () => import('../views/seckill/SeckillDetail.vue')
   },
   {
     path: '/admin/login',
@@ -73,6 +98,11 @@ const routes = [
         component: () => import('../views/admin/OrderManage.vue')
       }
     ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('../views/NotFound.vue')
   }
 ]
 
@@ -86,7 +116,7 @@ router.beforeEach((to, from, next) => {
   
   if (to.meta.requiresAuth) {
     if (!userStore.isLoggedIn) {
-      next({ name: 'Login' })
+      next({ name: 'Login', query: { redirect: to.fullPath } })
       return
     }
     

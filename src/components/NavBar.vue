@@ -9,6 +9,22 @@
           <el-menu-item index="orders" @click="goOrders">我的订单</el-menu-item>
         </el-menu>
       </div>
+      <div class="navbar-center">
+        <el-input 
+          v-model="searchText" 
+          placeholder="搜索商品" 
+          class="search-input"
+          @keyup.enter="doSearch"
+          size="default"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+          <template #append>
+            <el-button @click="doSearch">搜索</el-button>
+          </template>
+        </el-input>
+      </div>
       <div class="navbar-right">
         <el-button type="primary" link @click="goCart" class="cart-btn">
           <el-icon><ShoppingCart /></el-icon>
@@ -21,7 +37,9 @@
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+              <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+              <el-dropdown-item command="orders">我的订单</el-dropdown-item>
+              <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -32,11 +50,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '../stores/userStore'
 import { useCartStore } from '../stores/cartStore'
-import { ShoppingCart, ArrowDown } from '@element-plus/icons-vue'
+import { ShoppingCart, ArrowDown, Search } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -44,11 +62,13 @@ const route = useRoute()
 const userStore = useUserStore()
 const cartStore = useCartStore()
 
+const searchText = ref('')
+
 const activeMenu = computed(() => {
   const path = route.path
   if (path === '/') return 'home'
   if (path === '/seckill') return 'seckill'
-  if (path === '/orders') return 'orders'
+  if (path.startsWith('/orders')) return 'orders'
   return 'home'
 })
 
@@ -72,12 +92,32 @@ function goLogin() {
   router.push('/login')
 }
 
+function goProfile() {
+  router.push('/profile')
+}
+
+function doSearch() {
+  const keyword = searchText.value.trim()
+  if (!keyword) {
+    ElMessage.warning('请输入搜索关键词')
+    return
+  }
+  router.push({
+    path: '/search',
+    query: { keyword }
+  })
+}
+
 function handleCommand(command) {
   if (command === 'logout') {
     userStore.logout()
     cartStore.setCartItems([])
     ElMessage.success('退出成功')
     router.push('/')
+  } else if (command === 'profile') {
+    goProfile()
+  } else if (command === 'orders') {
+    goOrders()
   }
 }
 </script>
@@ -93,6 +133,7 @@ function handleCommand(command) {
   justify-content: space-between;
   align-items: center;
   height: 100%;
+  gap: 20px;
 }
 
 .navbar-left {
@@ -120,6 +161,16 @@ function handleCommand(command) {
 .menu .el-menu-item.is-active {
   color: #fff;
   border-bottom: 2px solid #fff;
+}
+
+.navbar-center {
+  flex: 1;
+  max-width: 400px;
+}
+
+.search-input :deep(.el-input__wrapper) {
+  background: #fff;
+  border-radius: 4px 0 0 4px;
 }
 
 .navbar-right {

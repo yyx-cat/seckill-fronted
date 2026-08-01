@@ -3,28 +3,58 @@
     <NavBar />
     <el-main>
       <div class="pay-container">
-        <div class="pay-header">
-          <h2>订单支付</h2>
-        </div>
+        <!-- 支付倒计时提示 -->
+        <el-alert 
+          v-if="order && order.status === 1" 
+          type="warning" 
+          :closable="false"
+          show-icon
+          class="countdown-alert"
+        >
+          <template #title>
+            订单将在 <strong>{{ countdown }}</strong> 后自动取消，请尽快完成支付
+          </template>
+        </el-alert>
+
         <el-card v-if="order" class="order-info">
           <h3>订单信息</h3>
           <el-descriptions :column="2">
             <el-descriptions-item label="订单编号">{{ order.orderSn }}</el-descriptions-item>
-            <el-descriptions-item label="订单金额">¥{{ order.totalAmount }}</el-descriptions-item>
+            <el-descriptions-item label="订单金额">
+              <span class="amount">¥{{ order.totalAmount }}</span>
+            </el-descriptions-item>
             <el-descriptions-item label="订单状态">{{ getStatusText(order.status) }}</el-descriptions-item>
             <el-descriptions-item label="创建时间">{{ order.createTime }}</el-descriptions-item>
           </el-descriptions>
         </el-card>
+
         <el-card class="pay-method">
           <h3>选择支付方式</h3>
           <el-radio-group v-model="payMethod">
-            <el-radio label="mock">模拟支付</el-radio>
-            <el-radio label="alipay">支付宝支付</el-radio>
+            <el-radio label="mock">
+              <div class="pay-option">
+                <span class="pay-name">模拟支付</span>
+                <span class="pay-desc">测试用，点击即支付成功</span>
+              </div>
+            </el-radio>
+            <el-radio label="alipay">
+              <div class="pay-option">
+                <span class="pay-name">支付宝支付</span>
+                <span class="pay-desc">跳转到支付宝完成支付</span>
+              </div>
+            </el-radio>
           </el-radio-group>
-          <el-button type="primary" @click="handlePay" :loading="loading" style="width: 100%; margin-top: 20px;">
-            立即支付
+          <el-button 
+            type="primary" 
+            @click="handlePay" 
+            :loading="loading"
+            :disabled="order?.status !== 1 || isExpired"
+            class="pay-btn"
+          >
+            {{ isExpired ? '订单已超时' : '立即支付' }}
           </el-button>
         </el-card>
+
         <div v-if="alipayForm" v-html="alipayForm" class="alipay-form"></div>
       </div>
     </el-main>
@@ -32,11 +62,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NavBar from '../../components/NavBar.vue'
 import { getOrderInfo, mockPay, alipay } from '../../api/pay'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,6 +74,10 @@ const order = ref(null)
 const payMethod = ref('mock')
 const loading = ref(false)
 const alipayForm = ref('')
+const countdown = ref('30:00')
+const isExpired = ref(false)
+
+let countdownTimer = null
 
 const statusMap = {
   0: '已取消',
@@ -57,6 +91,51 @@ function getStatusText(status) {
   return statusMap[status] || status
 }
 
+function startCountdown(createTime) {
+  if (!createTime) return
+  
+  const orderCreateTime = new Date(createTime).getTime()
+  const expireTime = orderCreateTime + 30 * 60 * 1000 // 30分钟
+  let remaining = expireTime - Date.now()
+  
+  if (remaining <= 0) {
+    isExpired.value = true
+    countdown.value = '00:00'
+    return
+  }
+  
+  updateCountdown(remaining)
+  
+  countdownTimer = setInterval(() => {
+    remaining = expireTime - Date.now()
+    if (remaining <= 0) {
+      isExpired.value = true
+      countdown.value = '00:00'
+      stopCountdown()
+      ElMessageBox.alert('订单已超时自动取消，请重新下单', '订单超时', {
+        callback: () => {
+          router.push('/orders')
+        }
+      })
+    } else {
+      updateCountdown(remaining)
+    }
+  }, 1000)
+}
+
+function updateCountdown(ms) {
+  const minutes = Math.floor(ms / 60000)
+  const seconds = Math.floor((ms % 60000) / 1000)
+  countdown.value = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+function stopCountdown() {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+}
+
 async function loadOrder() {
   const orderSn = route.query.orderSn
   if (!orderSn) {
@@ -67,6 +146,10 @@ async function loadOrder() {
   
   try {
     order.value = await getOrderInfo(orderSn)
+    
+    if (order.value.status === 1) {
+      startCountdown(order.value.createTime)
+    }
   } catch (error) {
     console.error('加载订单信息失败:', error)
     ElMessage.error('加载订单信息失败')
@@ -81,17 +164,23 @@ async function handlePay() {
     return
   }
   
+  if (isExpired.value) {
+    ElMessage.warning('订单已超时，请重新下单')
+    return
+  }
+  
   loading.value = true
   try {
     if (payMethod.value === 'mock') {
-      await mockPay(order.value.orderSn, order.value.totalAmount)
+      await mockPay(order.value.orderSn)
       ElMessage.success('支付成功')
+      stopCountdown()
       router.push({
         path: '/pay/result',
         query: {
           orderSn: order.value.orderSn,
-          tradeNo: 'MOCK' + Date.now(),
-          tradeStatus: 'SUCCESS'
+          out_trade_no: order.value.orderSn,
+          trade_status: 'SUCCESS'
         }
       })
     } else {
@@ -115,11 +204,16 @@ async function handlePay() {
 onMounted(() => {
   loadOrder()
 })
+
+onUnmounted(() => {
+  stopCountdown()
+})
 </script>
 
 <style scoped>
 .pay-page {
   min-height: 100vh;
+  background: #f5f5f5;
 }
 
 .pay-container {
@@ -128,24 +222,56 @@ onMounted(() => {
   margin: 0 auto;
 }
 
-.pay-header {
+.countdown-alert {
   margin-bottom: 20px;
-}
-
-.pay-header h2 {
-  font-size: 24px;
-  font-weight: bold;
 }
 
 .order-info {
   margin-bottom: 20px;
 }
 
-.order-info h3,
+.order-info h3 {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.amount {
+  color: #f56c6c;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.pay-method {
+  margin-bottom: 20px;
+}
+
 .pay-method h3 {
   font-size: 18px;
   font-weight: bold;
   margin-bottom: 15px;
+}
+
+.pay-option {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pay-name {
+  font-weight: 500;
+}
+
+.pay-desc {
+  font-size: 12px;
+  color: #909399;
+}
+
+.pay-btn {
+  width: 100%;
+  margin-top: 20px;
+  font-size: 16px;
+  height: 50px;
 }
 
 .alipay-form {

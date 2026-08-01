@@ -85,21 +85,19 @@ const stats = ref({
 const recentOrders = ref([])
 
 const statusMap = {
-  'PENDING': '待支付',
-  'PAID': '已支付',
-  'SHIPPING': '待发货',
-  'SHIPPED': '已发货',
-  'COMPLETED': '已完成',
-  'CANCELLED': '已取消'
+  0: '已取消',
+  1: '待支付',
+  2: '已支付',
+  3: '已发货',
+  4: '已完成'
 }
 
 const statusTagType = {
-  'PENDING': 'warning',
-  'PAID': '',
-  'SHIPPING': 'info',
-  'SHIPPED': '',
-  'COMPLETED': 'success',
-  'CANCELLED': 'danger'
+  0: 'danger',
+  1: 'warning',
+  2: '',
+  3: 'info',
+  4: 'success'
 }
 
 function getStatusText(status) {
@@ -117,7 +115,7 @@ async function loadStats() {
     stats.value = {
       totalOrders: data.total || 0,
       totalProducts: 0,
-      pendingOrders: (data.list || []).filter(o => o.status === 'SHIPPING').length,
+      pendingOrders: (data.list || []).filter(o => o.status === 2).length,
       totalRevenue: (data.list || []).reduce((sum, o) => sum + o.totalAmount, 0)
     }
   } catch (error) {

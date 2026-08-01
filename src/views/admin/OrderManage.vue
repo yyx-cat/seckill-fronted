@@ -7,12 +7,11 @@
       <el-input v-model="searchKeyword" placeholder="搜索订单号/用户名" class="search-input" @keyup.enter="loadOrders" />
       <el-select v-model="statusFilter" placeholder="筛选状态">
         <el-option label="全部" value="" />
-        <el-option label="待支付" value="PENDING" />
-        <el-option label="已支付" value="PAID" />
-        <el-option label="待发货" value="SHIPPING" />
-        <el-option label="已发货" value="SHIPPED" />
-        <el-option label="已完成" value="COMPLETED" />
-        <el-option label="已取消" value="CANCELLED" />
+        <el-option label="待支付" :value="1" />
+        <el-option label="已支付" :value="2" />
+        <el-option label="已发货" :value="3" />
+        <el-option label="已完成" :value="4" />
+        <el-option label="已取消" :value="0" />
       </el-select>
       <el-button type="primary" @click="loadOrders">搜索</el-button>
     </div>
@@ -40,13 +39,13 @@
       </el-table-column>
       <el-table-column label="收货地址" min-width="200">
         <template #default="scope">
-          <span>{{ scope.row.address.name }} {{ scope.row.address.phone }} {{ scope.row.address.address }}</span>
+          <span>{{ scope.row.receiverName }} {{ scope.row.receiverPhone }} {{ scope.row.address }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="下单时间" width="180" />
       <el-table-column label="操作" width="120">
         <template #default="scope">
-          <el-button type="primary" link v-if="scope.row.status === 'SHIPPING'" @click="openShipModal(scope.row)">
+          <el-button type="primary" link v-if="scope.row.status === 2" @click="openShipModal(scope.row)">
             发货
           </el-button>
         </template>
@@ -82,9 +81,9 @@
         <el-descriptions-item label="订单状态">{{ getStatusText(orderDetail.status) }}</el-descriptions-item>
         <el-descriptions-item label="下单时间">{{ orderDetail.createTime }}</el-descriptions-item>
         <el-descriptions-item label="收货人" :span="2">
-          {{ orderDetail.address.name }} {{ orderDetail.address.phone }}
+          {{ orderDetail.receiverName }} {{ orderDetail.receiverPhone }}
         </el-descriptions-item>
-        <el-descriptions-item label="收货地址" :span="2">{{ orderDetail.address.address }}</el-descriptions-item>
+        <el-descriptions-item label="收货地址" :span="2">{{ orderDetail.address }}</el-descriptions-item>
       </el-descriptions>
       <h4 style="margin-top: 20px;">商品清单</h4>
       <el-table :data="orderDetail?.items" border>
@@ -130,21 +129,19 @@ const shipRules = {
 }
 
 const statusMap = {
-  'PENDING': '待支付',
-  'PAID': '已支付',
-  'SHIPPING': '待发货',
-  'SHIPPED': '已发货',
-  'COMPLETED': '已完成',
-  'CANCELLED': '已取消'
+  0: '已取消',
+  1: '待支付',
+  2: '已支付',
+  3: '已发货',
+  4: '已完成'
 }
 
 const statusTagType = {
-  'PENDING': 'warning',
-  'PAID': '',
-  'SHIPPING': 'info',
-  'SHIPPED': '',
-  'COMPLETED': 'success',
-  'CANCELLED': 'danger'
+  0: 'danger',
+  1: 'warning',
+  2: '',
+  3: 'info',
+  4: 'success'
 }
 
 function getStatusText(status) {
