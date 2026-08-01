@@ -39,7 +39,7 @@ const orderSn = route.query.orderSn
 const tradeNo = route.query.tradeNo
 const tradeStatus = route.query.tradeStatus
 
-const isSuccess = computed(() => tradeStatus === 'SUCCESS')
+const isSuccess = computed(() => tradeStatus === 'TRADE_SUCCESS' || tradeStatus === 'TRADE_FINISHED')
 
 function goOrderList() {
   router.push('/orders')
